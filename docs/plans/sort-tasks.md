@@ -2,7 +2,7 @@
 
 > Plan lập từ spec đã duyệt. Mỗi bước có ô đánh dấu (`- [ ]`); làm xong một task thì dừng để đọc diff, chưa sang task sau.
 
-**Goal:** `GET /tasks` nhận tham số `sort` (`due_date`, `-due_date`, `title`) để app xếp danh sách việc.
+**Goal:** `GET /tasks` nhận tham số `sort` (`due_date`, `-due_date`, `title`, `-title`) để app xếp danh sách việc.
 
 **Architecture:** Thêm `src/utils/sort.js` chứa hàm so sánh theo hạn; `handleListTasks` đọc `sort` và xếp danh sách trước khi trả.
 
@@ -67,6 +67,9 @@ Expected: HTTP 200, việc trả về theo thứ tự `6,3,5,2,1,4`
 Run: `node scripts/try-request.js GET "/tasks?sort=title"`
 Expected: HTTP 200, việc trả về theo thứ tự `2,1,3,5,6,4`
 
+Run: `node scripts/try-request.js GET "/tasks?sort=-title"`
+Expected: HTTP 200, việc trả về theo thứ tự `4,6,5,3,1,2`
+
 Run: `node scripts/try-request.js GET "/tasks?sort=DUE_DATE"`
 Expected: HTTP 400 và mã lỗi `INVALID_QUERY`
 
@@ -74,6 +77,9 @@ Run: `node scripts/try-request.js GET "/tasks?sort="`
 Expected: HTTP 400 và mã lỗi `INVALID_QUERY`
 
 Run: `node scripts/try-request.js GET "/tasks?sort=due-date"`
+Expected: HTTP 400 và mã lỗi `INVALID_QUERY`
+
+Run: `node scripts/try-request.js GET "/tasks?sorting=due_date"`
 Expected: HTTP 400 và mã lỗi `INVALID_QUERY`
 
 - [ ] **Step 4: Dừng để Nam đọc diff** (không commit)

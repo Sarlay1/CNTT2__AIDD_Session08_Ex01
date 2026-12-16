@@ -18,10 +18,12 @@ Cột "Quyết định" ghi một trong ba chữ: Giữ, Sửa, Loại bỏ. C�
 |---|---|---|---|---|
 | spec dòng 7 (User story) | Yêu cầu | Giữ | Đủ ba ý: ai, muốn gì, để làm gì; khớp lời chị Linh "việc gần hạn lên đầu" | `sed -n 7p docs/specs/sort-tasks.md` |
 | spec tiêu chí 1 và 2 | Dữ liệu | Sửa | Bản cũ không nói việc #4 `due_date: null` ở đâu; khi xếp theo hạn thì việc không có hạn không nên chen ngang việc có hạn | `node -e "console.log(require('./data/tasks.json').map(x => x.id+':'+x.due_date).join(','))"` |
-| spec tiêu chí 3 | Dữ liệu | Giữ | Thứ tự tên A đến Z khớp dữ liệu sau khi lấy `title` của sáu việc | `node -e "console.log(require('./data/tasks.json').map(x => x.title).sort((a,b)=>a.localeCompare(b)).join(' | '))"` |
+| spec tiêu chí 3 | Dữ liệu | Giữ | Thứ tự tên A đến Z khớp dữ liệu sau khi lấy `title` của sáu việc bằng phép so sánh chuỗi | `node -e "const t=require('./data/tasks.json'); console.log(t.slice().sort((a,b)=>a.title<b.title?-1:a.title>b.title?1:0).map(x=>x.id).join(','))"` → `2,1,3,5,6,4` |
 | spec mục Ngoài phạm vi | Yêu cầu | Giữ | Chia trang và nhiều trường không nằm trong yêu cầu sort hai cách của chị Linh | `grep -n \"Ngoài phạm vi\" docs/specs/sort-tasks.md` |
 | spec khu Tiêu chí chấp nhận | Dữ liệu | Sửa | Bản cũ có 5 tiêu chí, thiếu rỗng, giá trị sai, viết hoa, khoảng trắng và kết hợp lọc | `node ../../check.mjs spec docs/specs/sort-tasks.md` |
 | route handleListTasks | Mã | Sửa | Mã chỉ đọc `done`; chưa đọc `sort` hoặc xử lý tham số không hỗ trợ | `grep -n \"query.has\\|sendJson\" src/routes/tasks.js` |
 | plan Task 1 | Mã | Sửa | Task chỉ thử các việc có hạn, nên chưa kiểm `due_date: null` làm code xếp xong có vấn đề hay không | `node -e "console.log(require('./data/tasks.json').find(x=>x.id===4).due_date)"` |
 | plan Task 2 | Đối chiếu | Sửa | Expected của `sort=due_date` mơ hồ và chưa có lệnh riêng cho desc, title, rỗng hoặc giá trị sai | `node ../../check.mjs plan docs/plans/sort-tasks.md docs/specs/sort-tasks.md` |
 | plan Task 3 | Đối chiếu | Sửa | Tên "Kiểm tra lại toàn bộ" làm một task kiểm cả tính năng và kết quả kiểm còn câu không cụ thể | `sed -n '/Task 3/,/^---$/p' docs/plans/sort-tasks.md` |
+| spec mục Cách xếp đã chốt | Yêu cầu | Sửa | Agent đã chốt dấu trừ là xếp ngược, nhưng bản cũ chỉ cho `-due_date` và không đặc tả `-title` | `grep -n \"dấu trừ\" ../agent-session.txt docs/specs/sort-tasks.md` |
+| spec phần tham số lạ | Yêu cầu | Sửa | Nguồn yêu cầu nói gõ nhầm tên tham số phải báo lỗi, không chỉ gửi giá trị sai cho đúng tên tham số | `grep -n \"gõ nhầm tên tham số\" ../linh-request.txt docs/specs/sort-tasks.md` |
