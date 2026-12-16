@@ -8,7 +8,7 @@ Mức AI: AI-0 (tự làm, không hỏi AI, không mở Antigravity).
 - Số tiêu chí của spec trước khi sửa: 5
 - Số task của plan trước khi sửa: 3
 - `node ../../check.mjs critique .` trước khi sửa (dòng "Kết quả"): `Kết quả: 12/18 mục đạt.`
-- `node ../../check.mjs critique .` sau khi sửa (dòng "Kết quả"): `Kết quả: 18/18 mục đạt.`
+- `node ../../check.mjs critique .` sau khi sửa (dòng "Kết quả"): `Kết quả: 24/24 mục đạt.`
 
 Mỗi dòng là một chỗ trong spec hoặc plan của agent mà bạn đã soát. Ít nhất 6 dòng, trong đó ít nhất 2 dòng "Giữ".
 Cột "Nguồn" ghi điều đã cho bạn thấy chỗ này, một trong bốn chữ: Dữ liệu (đọc `data/tasks.json` hoặc chạy `try-request.js` trên mã hiện có), Mã (đọc mã có sẵn trong `src/`, `git grep`), Yêu cầu (lời chị Linh, Hà trong `linh-request.txt`, `agent-session.txt`), Đối chiếu (so spec với plan, so plan với chính nó). Phải có đủ ba nguồn Dữ liệu, Mã, Đối chiếu.
