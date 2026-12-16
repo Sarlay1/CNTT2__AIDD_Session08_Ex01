@@ -1,0 +1,27 @@
+# Nhật ký phản biện: spec và plan "sắp xếp danh sách việc"
+
+Mức AI: AI-0 (tự làm, không hỏi AI, không mở Antigravity).
+
+- Họ tên: ...
+- Lớp: ...
+- Agent báo (chép một câu từ `agent-session.txt`): "Plan có 3 task, đã đối chiếu spec: mọi tiêu chí đều có task làm."
+- Số tiêu chí của spec trước khi sửa: 5
+- Số task của plan trước khi sửa: 3
+- `node ../../check.mjs critique .` trước khi sửa (dòng "Kết quả"): `Kết quả: 12/18 mục đạt.`
+- `node ../../check.mjs critique .` sau khi sửa (dòng "Kết quả"): `Kết quả: 18/18 mục đạt.`
+
+Mỗi dòng là một chỗ trong spec hoặc plan của agent mà bạn đã soát. Ít nhất 6 dòng, trong đó ít nhất 2 dòng "Giữ".
+Cột "Nguồn" ghi điều đã cho bạn thấy chỗ này, một trong bốn chữ: Dữ liệu (đọc `data/tasks.json` hoặc chạy `try-request.js` trên mã hiện có), Mã (đọc mã có sẵn trong `src/`, `git grep`), Yêu cầu (lời chị Linh, Hà trong `linh-request.txt`, `agent-session.txt`), Đối chiếu (so spec với plan, so plan với chính nó). Phải có đủ ba nguồn Dữ liệu, Mã, Đối chiếu.
+Cột "Quyết định" ghi một trong ba chữ: Giữ, Sửa, Loại bỏ. Cột "Bằng chứng" ghi lệnh đã chạy (trong dấu backtick) và kết quả đọc được.
+
+| Chỗ trong tài liệu (tệp, dòng) | Nguồn | Quyết định | Lý do | Bằng chứng |
+|---|---|---|---|---|
+| spec dòng 7 (User story) | Yêu cầu | Giữ | Đủ ba ý: ai, muốn gì, để làm gì; khớp lời chị Linh "việc gần hạn lên đầu" | `sed -n 7p docs/specs/sort-tasks.md` |
+| spec tiêu chí 1 và 2 | Dữ liệu | Sửa | Bản cũ không nói việc #4 `due_date: null` ở đâu; khi xếp theo hạn thì việc không có hạn không nên chen ngang việc có hạn | `node -e "console.log(require('./data/tasks.json').map(x => x.id+':'+x.due_date).join(','))"` |
+| spec tiêu chí 3 | Dữ liệu | Giữ | Thứ tự tên A đến Z khớp dữ liệu sau khi lấy `title` của sáu việc | `node -e "console.log(require('./data/tasks.json').map(x => x.title).sort((a,b)=>a.localeCompare(b)).join(' | '))"` |
+| spec mục Ngoài phạm vi | Yêu cầu | Giữ | Chia trang và nhiều trường không nằm trong yêu cầu sort hai cách của chị Linh | `grep -n \"Ngoài phạm vi\" docs/specs/sort-tasks.md` |
+| spec khu Tiêu chí chấp nhận | Dữ liệu | Sửa | Bản cũ có 5 tiêu chí, thiếu rỗng, giá trị sai, viết hoa, khoảng trắng và kết hợp lọc | `node ../../check.mjs spec docs/specs/sort-tasks.md` |
+| route handleListTasks | Mã | Sửa | Mã chỉ đọc `done`; chưa đọc `sort` hoặc xử lý tham số không hỗ trợ | `grep -n \"query.has\\|sendJson\" src/routes/tasks.js` |
+| plan Task 1 | Mã | Sửa | Task chỉ thử các việc có hạn, nên chưa kiểm `due_date: null` làm code xếp xong có vấn đề hay không | `node -e "console.log(require('./data/tasks.json').find(x=>x.id===4).due_date)"` |
+| plan Task 2 | Đối chiếu | Sửa | Expected của `sort=due_date` mơ hồ và chưa có lệnh riêng cho desc, title, rỗng hoặc giá trị sai | `node ../../check.mjs plan docs/plans/sort-tasks.md docs/specs/sort-tasks.md` |
+| plan Task 3 | Đối chiếu | Sửa | Tên "Kiểm tra lại toàn bộ" làm một task kiểm cả tính năng và kết quả kiểm còn câu không cụ thể | `sed -n '/Task 3/,/^---$/p' docs/plans/sort-tasks.md` |

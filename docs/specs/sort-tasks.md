@@ -8,11 +8,16 @@ Là người dùng app di động của nhóm, mình muốn xếp danh sách vi�
 
 ## Tiêu chí chấp nhận
 Chạy ở thư mục repo, dữ liệu là `data/tasks.json` hiện có (việc #1 đến #6). Mỗi tiêu chí: lệnh → mã HTTP → các việc trả về theo thứ tự.
-1. Xếp theo hạn, hạn sớm trước: `node scripts/try-request.js GET "/tasks?sort=due_date"` → HTTP 200, việc #1, #2, #5, #3, #6.
-2. Xếp theo hạn, hạn muộn trước: `node scripts/try-request.js GET "/tasks?sort=-due_date"` → HTTP 200, việc #6, #3, #5, #2, #1.
+1. Xếp theo hạn, hạn sớm trước: `node scripts/try-request.js GET "/tasks?sort=due_date"` → HTTP 200, việc #1, #2, #5, #3, #6, #4. Việc #4 không có hạn luôn xếp cuối.
+2. Xếp theo hạn, hạn muộn trước: `node scripts/try-request.js GET "/tasks?sort=-due_date"` → HTTP 200, việc #6, #3, #5, #2, #1, #4. Việc #4 không có hạn vẫn xếp cuối.
 3. Xếp theo tên: `node scripts/try-request.js GET "/tasks?sort=title"` → HTTP 200, việc #2, #1, #3, #5, #6, #4 (tên từ A đến Z).
 4. Không gửi `sort`: `node scripts/try-request.js GET /tasks` → HTTP 200, như hiện nay, việc #1 đến #6 theo số việc.
-5. Không ảnh hưởng phần cũ: `npm run check` → `Kiểm tên: 0 lỗi.`, test qua hết; `git status --short data/` không in gì.
+5. Giá trị `sort` rỗng: `node scripts/try-request.js GET "/tasks?sort="` → HTTP 400 `INVALID_QUERY`, thông báo tham số sort chỉ nhận due_date, -due_date hoặc title.
+6. Tham số sort lạ hoặc không hỗ trợ: `node scripts/try-request.js GET "/tasks?sort=due-date"` → HTTP 400 `INVALID_QUERY`, thông báo tham số sort chỉ nhận due_date, -due_date hoặc title.
+7. Viết hoa giá trị `sort`: `node scripts/try-request.js GET "/tasks?sort=DUE_DATE"` → HTTP 400 `INVALID_QUERY`, thông báo tham số sort chỉ nhận due_date, -due_date hoặc title.
+8. Khoảng trắng thừa quanh giá trị `sort`: `node scripts/try-request.js GET "/tasks?sort=%20due_date%20"` → HTTP 400 `INVALID_QUERY`, thông báo tham số sort chỉ nhận due_date, -due_date hoặc title.
+9. Kết hợp sắp xếp và lọc: `node scripts/try-request.js GET "/tasks?done=false&sort=due_date"` → HTTP 200, việc #2, #5, #3, #6, #4; thứ tự hết hạn trước, việc không có hạn xếp cuối.
+10. Không ảnh hưởng phần cũ: `npm run check` → `Kiểm tên: 0 lỗi.`, test qua hết; `git status --short data/` không in gì.
 
 ## Ngoài phạm vi
 - Chia trang danh sách.
